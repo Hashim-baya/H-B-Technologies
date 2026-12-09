@@ -315,7 +315,7 @@ npm run migrate
 
 ### Overview
 
-The consultation form sends transactional emails to **htechnob@gmail.com** whenever a user submits a consultation request. The system uses **Nodemailer** with configurable SMTP providers.
+The consultation form sends transactional emails to **viziatechnologies@gmail.com** whenever a user submits a consultation request. The system uses **Nodemailer** with configurable SMTP providers.
 
 **Features:**
 - ✅ Secure TLS encryption (port 587 recommended)
@@ -362,9 +362,9 @@ If the email fails, the consultation **remains stored** in the database and is f
    ```bash
    EMAIL_HOST=smtp.gmail.com
    EMAIL_PORT=587
-   EMAIL_USER=htechnob@gmail.com
+   EMAIL_USER=viziatechnologies@gmail.com
    EMAIL_PASS=xxxx xxxx xxxx xxxx  # 16-character app password
-   EMAIL_FROM="H&B Technologies <htechnob@gmail.com>"
+   EMAIL_FROM="H&B Technologies <viziatechnologies@gmail.com>"
    ```
 
 **Important:**
@@ -415,9 +415,9 @@ The API will attempt SMTP first and then fall back to the relay when it is avail
 ```bash
 EMAIL_HOST=smtp.gmail.com
 EMAIL_PORT=587
-EMAIL_USER=htechnob@gmail.com
+EMAIL_USER=viziatechnologies@gmail.com
 EMAIL_PASS=your-gmail-app-password
-EMAIL_FROM="H&B Technologies <htechnob@gmail.com>"
+EMAIL_FROM="H&B Technologies <viziatechnologies@gmail.com>"
 ```
 
 #### 4. AWS SES (Enterprise)
@@ -426,7 +426,7 @@ EMAIL_FROM="H&B Technologies <htechnob@gmail.com>"
 
 1. Go to AWS SES console
 2. Request production access (if in sandbox mode)
-3. Verify sender identity (htechnob@gmail.com)
+3. Verify sender identity (viziatechnologies@gmail.com)
 4. Create SMTP credentials
 5. Configure environment:
    ```bash
@@ -434,7 +434,7 @@ EMAIL_FROM="H&B Technologies <htechnob@gmail.com>"
    EMAIL_PORT=587
    EMAIL_USER=AKIA...  # Your SMTP username
    EMAIL_PASS=xxxxx...  # Your SMTP password
-   EMAIL_FROM="H&B Technologies <htechnob@gmail.com>"
+   EMAIL_FROM="H&B Technologies <viziatechnologies@gmail.com>"
    ```
 
 ### Email Template
@@ -469,9 +469,9 @@ Both HTML and plain-text versions are sent for maximum compatibility.
 # Email transport configuration
 EMAIL_HOST=smtp.gmail.com                          # SMTP server hostname
 EMAIL_PORT=587                                      # SMTP port (587=TLS, 465=SSL)
-EMAIL_USER=htechnob@gmail.com                      # SMTP username
+EMAIL_USER=viziatechnologies@gmail.com                      # SMTP username
 EMAIL_PASS=your-app-password                       # SMTP password (use app password for Gmail)
-EMAIL_FROM="H&B Technologies <htechnob@gmail.com>" # Sender name and email
+EMAIL_FROM="H&B Technologies <viziatechnologies@gmail.com>" # Sender name and email
 
 # Optional: rate limiting for consultations
 CONSULTATION_RATE_LIMIT_MAX=5          # Max 5 submissions per window
@@ -500,7 +500,7 @@ curl -X POST http://localhost:4000/api/consultation \
     "source": "contact"
   }'
 
-# 4. Check htechnob@gmail.com for the email
+# 4. Check viziatechnologies@gmail.com for the email
 # 5. Monitor server logs for email send status
 ```
 
