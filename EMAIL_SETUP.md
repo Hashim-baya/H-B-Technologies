@@ -11,9 +11,9 @@
 ```bash
 EMAIL_HOST=smtp.gmail.com
 EMAIL_PORT=587
-EMAIL_USER=htechnob@gmail.com
+EMAIL_USER=viziatechnologies@gmail.com
 EMAIL_PASS=xxxx xxxx xxxx xxxx
-EMAIL_FROM="H&B Technologies <htechnob@gmail.com>"
+EMAIL_FROM="H&B Technologies <viziatechnologies@gmail.com>"
 EMAIL_WEBHOOK_URL=
 EMAIL_WEBHOOK_SECRET=
 ```
@@ -43,9 +43,9 @@ Use the same Gmail account in production. No custom domain or additional email p
 ```
 EMAIL_HOST=smtp.gmail.com
 EMAIL_PORT=587
-EMAIL_USER=htechnob@gmail.com
+EMAIL_USER=viziatechnologies@gmail.com
 EMAIL_PASS=your-gmail-app-password
-EMAIL_FROM="H&B Technologies <htechnob@gmail.com>"
+EMAIL_FROM="H&B Technologies <viziatechnologies@gmail.com>"
 ```
 
 ## Production Option: HTTPS Email Relay
@@ -72,7 +72,7 @@ Validated & sanitized
     ↓
 Stored in Supabase
     ↓
-Email sent to htechnob@gmail.com (async, doesn't block response)
+Email sent to viziatechnologies@gmail.com (async, doesn't block response)
     ↓
 ✅ User gets success message
 ✅ Email logged with status
@@ -86,9 +86,9 @@ Email sent to htechnob@gmail.com (async, doesn't block response)
 |----------|---------|-------|
 | `EMAIL_HOST` | smtp.gmail.com | SMTP server |
 | `EMAIL_PORT` | 587 | 587=TLS, 465=SSL |
-| `EMAIL_USER` | htechnob@gmail.com | SMTP login |
+| `EMAIL_USER` | viziatechnologies@gmail.com | SMTP login |
 | `EMAIL_PASS` | xxxx xxxx xxxx xxxx | App password for Gmail |
-| `EMAIL_FROM` | H&B Technologies <htechnob@gmail.com> | Display name + email |
+| `EMAIL_FROM` | H&B Technologies <viziatechnologies@gmail.com> | Display name + email |
 | `EMAIL_WEBHOOK_URL` | https://script.google.com/macros/s/.../exec | HTTPS relay fallback |
 | `EMAIL_WEBHOOK_SECRET` | some-long-random-secret | Shared secret for the relay |
 

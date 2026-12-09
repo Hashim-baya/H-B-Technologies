@@ -1,11 +1,87 @@
+/* global AbortController -- built into Node 18+ */
 const nodemailer = require("nodemailer");
 const { env } = require("./env");
 const { logEmailEvent, logApiError } = require("../utils/logger");
 const dns = require("dns");
 
 const DEFAULT_SMTP_TIMEOUT_MS = 10000;
+const DEFAULT_NOTIFICATION_RECIPIENT = "viziatechnologies@gmail.com";
+const RESEND_API_URL = "https://api.resend.com/emails";
+// Resend's shared test sender. It can only deliver to the Resend account's own
+// email address; set RESEND_FROM to an address on a verified domain for real use.
+const RESEND_TEST_SENDER = "onboarding@resend.dev";
+const CONSULTATION_SUBJECT = "New Consultation Request – H&B Technologies";
 
 let emailTransporter = null;
+
+function notificationRecipient() {
+  return env.EMAIL_TO || DEFAULT_NOTIFICATION_RECIPIENT;
+}
+
+function hasResendConfig() {
+  return Boolean(env.RESEND_API_KEY);
+}
+
+/**
+ * Send an email through the Resend HTTPS API. Uses HTTPS rather than SMTP, so
+ * it works on hosts that block outbound SMTP ports.
+ * @returns {Promise<{sent: boolean, messageId?: string, error?: string}>}
+ */
+async function sendEmailViaResend({ to, subject, html, text, replyTo }) {
+  const timeoutMs = Number(process.env.EMAIL_RESEND_TIMEOUT_MS || DEFAULT_SMTP_TIMEOUT_MS);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  const body = {
+    from: env.RESEND_FROM || RESEND_TEST_SENDER,
+    to: [to],
+    subject,
+    html,
+    text,
+  };
+  if (replyTo) {
+    body.reply_to = replyTo;
+  }
+
+  try {
+    const response = await globalThis.fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+
+    const responseText = await response.text();
+    let parsed = null;
+    try {
+      parsed = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (!response.ok) {
+      return {
+        sent: false,
+        error:
+          (parsed && parsed.message) ||
+          responseText ||
+          `Resend request failed with status ${response.status}`,
+      };
+    }
+
+    return { sent: true, messageId: (parsed && parsed.id) || null };
+  } catch (error) {
+    return {
+      sent: false,
+      error: error.name === "AbortError" ? "Resend request timed out" : error.message,
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 function hasSmtpConfig() {
   return Boolean(env.EMAIL_HOST && env.EMAIL_PORT && env.EMAIL_USER && env.EMAIL_PASS);
@@ -174,10 +250,36 @@ async function sendEmailViaWebhook(payload) {
 async function sendConsultationEmail(consultation, clientIp = null) {
   const htmlContent = buildConsultationEmailHtml(consultation, clientIp);
   const textContent = buildConsultationEmailText(consultation, clientIp);
+  const recipient = notificationRecipient();
+  let lastError = null;
 
-  const baseTransporter = getEmailTransporter();
+  if (hasResendConfig()) {
+    const resendResult = await sendEmailViaResend({
+      to: recipient,
+      replyTo: consultation.email,
+      subject: CONSULTATION_SUBJECT,
+      html: htmlContent,
+      text: textContent,
+    });
 
-  if (!baseTransporter) {
+    if (resendResult.sent) {
+      logEmailEvent("sent", consultation.email, {
+        provider: "resend",
+        messageId: resendResult.messageId,
+      });
+      return { sent: true, messageId: resendResult.messageId };
+    }
+
+    lastError = new Error(resendResult.error || "Resend email send failed");
+    logEmailEvent("failed", consultation.email, {
+      provider: "resend",
+      error: lastError.message,
+    });
+  }
+
+  const baseTransporter = hasSmtpConfig() ? getEmailTransporter() : null;
+
+  if (!baseTransporter && !env.EMAIL_WEBHOOK_URL && !lastError) {
     const errorMsg = "Email service not configured";
     logEmailEvent("failed", consultation.email, { error: errorMsg });
     return {
@@ -186,8 +288,7 @@ async function sendConsultationEmail(consultation, clientIp = null) {
     };
   }
 
-  const attemptedPorts = buildFallbackPorts();
-  let lastError = null;
+  const attemptedPorts = baseTransporter ? buildFallbackPorts() : [];
 
   for (const port of attemptedPorts) {
     const transporter = port === String(env.EMAIL_PORT) ? baseTransporter : createEmailTransporter(port);
@@ -199,9 +300,9 @@ async function sendConsultationEmail(consultation, clientIp = null) {
     try {
       const result = await transporter.sendMail({
         from: env.EMAIL_FROM || env.EMAIL_USER,
-        to: "htechnob@gmail.com",
+        to: recipient,
         replyTo: consultation.email,
-        subject: `New Consultation Request – H&B Technologies`,
+        subject: CONSULTATION_SUBJECT,
         html: htmlContent,
         text: textContent,
       });
@@ -240,10 +341,10 @@ async function sendConsultationEmail(consultation, clientIp = null) {
   if (env.EMAIL_WEBHOOK_URL) {
     const webhookResult = await sendEmailViaWebhook({
       kind: "consultation",
-      to: "htechnob@gmail.com",
+      to: recipient,
       from: env.EMAIL_FROM || env.EMAIL_USER,
       replyTo: consultation.email,
-      subject: "New Consultation Request – H&B Technologies",
+      subject: CONSULTATION_SUBJECT,
       html: htmlContent,
       text: textContent,
       consultation,
@@ -269,7 +370,7 @@ async function sendConsultationEmail(consultation, clientIp = null) {
   }
 
   logApiError("email.sendConsultationEmail", lastError || new Error("Unknown email failure"), {
-    to: "htechnob@gmail.com",
+    to: recipient,
     from: env.EMAIL_USER,
     attemptedPorts,
   });
@@ -281,6 +382,40 @@ async function sendConsultationEmail(consultation, clientIp = null) {
 }
 
 async function sendDiagnosticEmail() {
+  if (hasResendConfig()) {
+    const recipient = notificationRecipient();
+    const timestamp = new Date().toISOString();
+    const result = await sendEmailViaResend({
+      to: recipient,
+      subject: "H&B Technologies Email Diagnostic Test",
+      text: [
+        "This is a diagnostic email from the H&B Technologies API.",
+        "If you received this, the Resend email path is working.",
+        `Timestamp: ${timestamp}`,
+      ].join("\n"),
+      html: `
+        <html>
+          <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #222;">
+            <h2>Email Diagnostic Test</h2>
+            <p>This is a diagnostic email from the H&amp;B Technologies API.</p>
+            <p>If you received this, the Resend email path is working.</p>
+            <p><strong>Timestamp:</strong> ${timestamp}</p>
+          </body>
+        </html>
+      `,
+    });
+
+    logEmailEvent(result.sent ? "sent" : "failed", recipient, {
+      provider: "resend",
+      diagnostic: true,
+      ...(result.sent ? { messageId: result.messageId } : { error: result.error }),
+    });
+
+    return result.sent
+      ? { sent: true, messageId: result.messageId }
+      : { sent: false, error: result.error };
+  }
+
   const transporter = getEmailTransporter();
 
   if (!transporter) {
@@ -576,6 +711,7 @@ function escapeHtml(text) {
 
 module.exports = {
   sendConsultationEmail,
+  sendEmailViaResend,
   sendDiagnosticEmail,
   getEmailTransporter,
 };
