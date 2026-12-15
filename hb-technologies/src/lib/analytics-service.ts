@@ -132,7 +132,11 @@ class AnalyticsService {
       }
 
       // Define gtag function
-      window.gtag = function (...args: any[]) {
+      // gtag.js only processes entries that are real `arguments` objects, so
+      // this must push `arguments` (not a rest-parameter array) to keep
+      // analytics working. Do not "fix" this to rest parameters.
+      window.gtag = function gtag() {
+        // eslint-disable-next-line prefer-rest-params
         window.dataLayer?.push(arguments);
       };
 

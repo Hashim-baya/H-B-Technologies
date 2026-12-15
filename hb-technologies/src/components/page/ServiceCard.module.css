@@ -1,0 +1,194 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(22px, 2.4vw, 30px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012) 60%);
+  transition:
+    transform .4s var(--ease-out),
+    border-color .4s var(--ease-out),
+    box-shadow .4s var(--ease-out);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* red wash revealed on hover */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(200, 16, 46, .16), transparent 60%);
+  opacity: 0;
+  transition: opacity .4s var(--ease-out);
+}
+
+/* top accent line that draws across on hover */
+.card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--red), var(--red-light));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .5s var(--ease-out);
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translateY(-6px);
+  border-color: var(--color-border-red);
+  box-shadow: var(--shadow-lg);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
+}
+
+.card:hover::after,
+.card:focus-within::after {
+  transform: scaleX(1);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: clamp(18px, 2vw, 28px);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--color-border-red);
+  border-radius: 14px;
+  background: var(--red-subtle);
+  color: var(--red-light);
+  font-size: 24px;
+  transition: background-color .35s var(--ease-out), color .35s var(--ease-out), border-color .35s var(--ease-out);
+}
+
+.card:hover .icon,
+.card:focus-within .icon {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.num {
+  color: var(--color-subtle);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(20px, 1.8vw, 24px);
+  line-height: 1.15;
+}
+
+.link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: none;
+}
+
+/* stretch the link over the whole card */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+.summary {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 3px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, .7);
+  font-size: 12px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 22px;
+  color: var(--red-light);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.more svg {
+  transition: transform .3s var(--ease-out);
+}
+
+.card:hover .more svg,
+.card:focus-within .more svg {
+  transform: translateX(5px);
+}
+
+.compact {
+  padding: 20px 22px;
+}
+
+.compact .top {
+  margin-bottom: 14px;
+}
+
+.compact .icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 20px;
+}
+
+.compact .name {
+  font-size: 19px;
+}
+
+.compact .more {
+  padding-top: 14px;
+}

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import type { HeroConfig } from "@/components/HeroSection";
 import { isRemovedRoute } from "@/lib/url-governance";
@@ -235,17 +236,23 @@ async function readContentFile(): Promise<StoredContent | null> {
  * strict: throw when the database is configured but cannot be read, instead
  * of falling back (the editor must never load and then overwrite with stale
  * fallback content).
+ * timeoutMs: give up after this long (including supabase-js's own retries)
+ * and fall back. Only public page reads pass it; the editor never does.
  */
-export async function readStoredContent({ strict = false } = {}): Promise<StoredContent> {
+export async function readStoredContent({
+  strict = false,
+  timeoutMs,
+}: { strict?: boolean; timeoutMs?: number } = {}): Promise<StoredContent> {
   const supabase = getSupabaseAdmin();
   if (supabase) {
     let failure: string | null = null;
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from("site_content")
         .select("content, updated_at")
-        .eq("id", 1)
-        .maybeSingle();
+        .eq("id", 1);
+      if (timeoutMs) query = query.abortSignal(AbortSignal.timeout(timeoutMs));
+      const { data, error } = await query.maybeSingle();
       if (error) failure = `${error.code ?? ""} ${error.message ?? ""}`.trim();
       else if (data?.content) {
         return { content: data.content, source: "database", version: data.updated_at ?? null };
@@ -368,8 +375,21 @@ export function publicView(content: SiteContent): SiteContent {
   };
 }
 
-/** Content for public pages: never throws, always complete. */
-export async function loadSiteContent(): Promise<SiteContent> {
-  const { content } = await readStoredContent();
+/**
+ * Upper bound for a public page's content read. supabase-js retries failed
+ * reads with 1s/2s/4s back-off and has no timeout of its own, so without
+ * this an unreachable database costs 7s per read and a hanging one blocks
+ * the page indefinitely. Healthy reads take well under a second.
+ */
+const PUBLIC_READ_TIMEOUT_MS = 4000;
+
+/**
+ * Content for public pages: never throws, always complete.
+ * Wrapped in React's per-request cache, so the layout, metadata and page of
+ * one request share a single read. Nothing is kept between requests, so
+ * every request still sees the latest saved content.
+ */
+export const loadSiteContent = cache(async (): Promise<SiteContent> => {
+  const { content } = await readStoredContent({ timeoutMs: PUBLIC_READ_TIMEOUT_MS });
   return publicView(normalizeContent(content));
-}
+});

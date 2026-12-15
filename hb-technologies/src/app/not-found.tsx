@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createPageMetadata, noIndexNoFollowRobots } from "@/lib/seo";
-import marketing from "@/styles/marketing.module.css";
+import StatusPage from "@/components/page/StatusPage";
 
 export const metadata = createPageMetadata({
   title: "Page Not Found",
@@ -12,18 +12,20 @@ export const metadata = createPageMetadata({
 
 export default function NotFound() {
   return (
-    <section className="section">
-      <div className="container">
-        <h1>Page not found</h1>
-        <p className="muted">
-          The page you’re looking for doesn’t exist or was moved.
-        </p>
-        <div className={marketing.mt3}>
-          <Link className="btn" href="/">
-            Go home
-          </Link>
-        </div>
-      </div>
-    </section>
+    <StatusPage
+      code="404"
+      heading="Page not found"
+      message={<p>The page you’re looking for doesn’t exist or was moved.</p>}
+      actions={
+        <Link className="btn btnPrimary" href="/">
+          Go home
+        </Link>
+      }
+      suggestions={[
+        { href: "/services", label: "Explore our services" },
+        { href: "/about", label: "About VIZIA Technologies" },
+        { href: "/contact", label: "Contact us" },
+      ]}
+    />
   );
 }

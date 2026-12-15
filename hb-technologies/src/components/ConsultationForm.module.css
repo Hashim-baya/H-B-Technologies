@@ -1,23 +1,79 @@
+/* Two fields side by side on wider screens */
+.row {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Status feedback ── */
+
 .status {
-  margin-top: var(--space-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-1);
   font-size: 14px;
   color: var(--color-muted);
+  transition: background-color .3s var(--ease-out), border-color .3s var(--ease-out);
+}
+
+.statusIcon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 16px;
+}
+
+.success,
+.error {
+  padding: 12px 14px;
 }
 
 .success {
+  border-color: rgba(74, 222, 128, .35);
+  background: rgba(74, 222, 128, .08);
   color: #4ade80;
+  animation: statusIn .4s var(--ease-out);
 }
 
 .error {
-  color: var(--red-light);
+  border-color: var(--color-border-red);
+  background: var(--red-subtle);
+  color: #ff8080;
+  animation: statusIn .4s var(--ease-out);
 }
+
+@keyframes statusIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Consent ── */
 
 .consentField {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-top: var(--space-2);
-  margin-bottom: var(--space-2);
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-1);
+  background: rgba(255, 255, 255, .02);
+  transition: border-color .25s var(--ease-out);
+}
+
+.consentField:has(.consentCheckbox:checked) {
+  border-color: var(--color-border-red);
+}
+
+.consentField:has(.consentCheckbox[aria-invalid="true"]) {
+  border-color: var(--red);
 }
 
 .consentCheckbox {
@@ -31,20 +87,47 @@
 
 .consentLabel {
   font-size: 14px;
-  color: var(--color-text);
+  color: rgba(255, 255, 255, .82);
   cursor: pointer;
   line-height: 1.5;
 }
 
 .consentLabel:hover {
-  color: var(--red-light);
+  color: var(--color-text);
 }
 
-.consentCheckbox:focus-visible,
-.consentLabel:focus-visible {
+.consentCheckbox:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* ── Submit ── */
+
+.submit {
+  justify-self: start;
+  min-height: 50px;
+  padding-inline: 32px;
+}
+
+.submit:disabled {
+  cursor: default;
+  opacity: .85;
+  transform: none;
+}
+
+.submitArrow {
+  transition: transform .3s var(--ease-out);
+}
+
+.submit:hover .submitArrow {
+  transform: translateX(4px);
+}
+
+@media (max-width: 520px) {
+  .submit {
+    justify-self: stretch;
+  }
 }
 
 .spinner {
@@ -63,4 +146,3 @@
     transform: rotate(360deg);
   }
 }
-

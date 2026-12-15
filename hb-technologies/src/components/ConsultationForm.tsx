@@ -99,6 +99,7 @@ export function ConsultationForm({
       aria-busy={isSubmitting}
       aria-describedby={statusId}
     >
+      <div className={styles.row}>
       <div className={marketing.field}>
         <label className={marketing.label} htmlFor={`${source}-name`}>
           Full name
@@ -127,7 +128,9 @@ export function ConsultationForm({
           disabled={isSubmitting}
         />
       </div>
+      </div>
 
+      <div className={styles.row}>
       <div className={marketing.field}>
         <label className={marketing.label} htmlFor={`${source}-phone`}>
           Phone (optional)
@@ -153,6 +156,7 @@ export function ConsultationForm({
           autoComplete="organization"
           disabled={isSubmitting}
         />
+      </div>
       </div>
 
       <div className={marketing.field}>
@@ -224,7 +228,7 @@ export function ConsultationForm({
       </div>
 
       <button
-        className="btn btnPrimary"
+        className={`btn btnPrimary ${styles.submit}`}
         type="submit"
         disabled={isSubmitting || isSuccess}
       >
@@ -235,7 +239,7 @@ export function ConsultationForm({
         ) : isSuccess ? (
           <><Icon name="check" /> Submitted</>
         ) : (
-          "Submit"
+          <>Submit <Icon name="arrow-right" className={styles.submitArrow} /></>
         )}
       </button>
 
@@ -245,7 +249,9 @@ export function ConsultationForm({
         role={status.state === "error" ? "alert" : "status"}
         aria-live="polite"
       >
-        {statusText}
+        {status.state === "success" && <Icon name="check" className={styles.statusIcon} />}
+        {status.state === "error" && <Icon name="x" className={styles.statusIcon} />}
+        <span>{statusText}</span>
       </div>
 
     </form>

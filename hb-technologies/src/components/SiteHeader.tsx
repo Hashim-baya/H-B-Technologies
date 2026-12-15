@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import styles from "./SiteHeader.module.css";
 import type { NavSection } from "@/lib/content";
@@ -23,6 +24,10 @@ export function SiteHeader({ nav = DEFAULT_NAV }: { nav?: NavSection }) {
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
+  const wasOpenRef = useRef(false);
+  const pathname = usePathname() ?? "";
+  const isActive = (href: string) =>
+    href !== "/" && (pathname === href || pathname.startsWith(`${href}/`));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -40,13 +45,15 @@ export function SiteHeader({ nav = DEFAULT_NAV }: { nav?: NavSection }) {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  /* move focus into the menu when it opens, and back to the toggle when it
+     closes, but never on first render (that would steal focus on page load) */
   useEffect(() => {
     if (mobileOpen) {
       firstMobileLinkRef.current?.focus();
-      return;
+    } else if (wasOpenRef.current) {
+      menuButtonRef.current?.focus();
     }
-
-    menuButtonRef.current?.focus();
+    wasOpenRef.current = mobileOpen;
   }, [mobileOpen]);
 
   useEffect(() => {
@@ -67,17 +74,17 @@ export function SiteHeader({ nav = DEFAULT_NAV }: { nav?: NavSection }) {
     >
       <div className={`container ${styles.inner}`}>
         {/* ── Brand ── */}
-        <Link className={styles.brand} href="/">
+        <Link className={styles.brand} href="/" aria-label="VIZIA Technologies home">
           <Image
             src="/vizia-logo.png"
-            alt="VIZIA Technologies"
+            alt=""
             className={styles.logoImg}
-            width={240}
-            height={60}
+            width={349}
+            height={285}
             priority
-            sizes="240px"
+            sizes="64px"
           />
-          <span className={styles.brandLabel}>
+          <span className={styles.brandLabel} aria-hidden="true">
             <span className={styles.brandName}><span className={styles.brandV}>V</span>IZIA</span>
             <span className={styles.brandSub}>Technologies</span>
           </span>
@@ -88,14 +95,22 @@ export function SiteHeader({ nav = DEFAULT_NAV }: { nav?: NavSection }) {
           <ul className={styles.navList}>
             {navLinks.map((l) => (
               <li key={l.href}>
-                <Link className={styles.navLink} href={l.href}>
+                <Link
+                  className={styles.navLink}
+                  href={l.href}
+                  aria-current={isActive(l.href) ? "page" : undefined}
+                >
                   {l.label}
                   <span className={styles.navUnderline} />
                 </Link>
               </li>
             ))}
             <li>
-              <Link className={`btn btnPrimary ${styles.ctaBtn}`} href={nav.ctaHref}>
+              <Link
+                className={`btn btnPrimary ${styles.ctaBtn}`}
+                href={nav.ctaHref}
+                aria-current={isActive(nav.ctaHref) ? "page" : undefined}
+              >
                 {nav.ctaLabel}
               </Link>
             </li>
@@ -136,6 +151,7 @@ export function SiteHeader({ nav = DEFAULT_NAV }: { nav?: NavSection }) {
                   ref={i === 0 ? firstMobileLinkRef : undefined}
                   className={styles.mobileLink}
                   href={l.href}
+                  aria-current={isActive(l.href) ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                 >
                   {l.label}

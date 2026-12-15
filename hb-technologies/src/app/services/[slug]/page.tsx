@@ -6,8 +6,15 @@ import { services as staticServices } from "@/content/services";
 import { loadSiteContent } from "@/lib/content";
 import { isPublished } from "@/lib/content-schema";
 import BuiltinServicePage from "@/components/ServiceDetailPage";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import marketing from "@/styles/marketing.module.css";
+import AnimateIn from "@/components/AnimateIn";
+import { Icon } from "@/components/Icon";
+import PageHero from "@/components/page/PageHero";
+import ServiceCard from "@/components/page/ServiceCard";
+import CtaBand from "@/components/page/CtaBand";
+import { CheckList, StepList } from "@/components/page/Lists";
+import ServiceGlance from "@/components/service/ServiceGlance";
+import { serviceIcon } from "@/lib/service-icons";
+import d from "@/components/service/ServiceDetail.module.css";
 import {
   absoluteUrl,
   buildBreadcrumbJsonLd,
@@ -104,7 +111,7 @@ export default async function ServiceDetailPage({
   const related = siteContent.services_page.items
     .filter((s) => s.slug !== service.slug && isPublished(s))
     .slice(0, 3)
-    .map((s) => ({ slug: s.slug, title: s.name }));
+    .map((s) => ({ slug: s.slug, title: s.name, summary: s.summary }));
 
   const serviceUrl = absoluteUrl(`/services/${service.slug}`);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -127,98 +134,148 @@ export default async function ServiceDetailPage({
     breadcrumbJsonLd,
   ]);
 
+  const icon = serviceIcon(service.slug, service.title);
+  const caseExamples = service.case_examples.length
+    ? service.case_examples
+    : [
+        "Secure implementation with validated inputs and access control",
+        "Performance and SEO improvements for production traffic",
+        "Deployment hardening and monitoring for reliable operations",
+      ];
+
   return (
-    <section className="section">
-      <div className="container">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: service.title }]} />
-        <h1>{service.title}</h1>
-        <p className={`muted ${marketing.lead}`}>{service.short_description}</p>
+    <>
+      <PageHero
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services", href: "/services" }, { label: service.title }]}
+        eyebrow="Service"
+        heading={service.title}
+        lead={service.short_description}
+        mark={<Icon name={icon} />}
+        actions={
+          <>
+            <Link className="btn btnPrimary" href="/book-consultation">
+              Book a consultation <Icon name="arrow-right" />
+            </Link>
+            <Link className="btn" href="/services">
+              All services
+            </Link>
+          </>
+        }
+        aside={
+          <ServiceGlance
+            icon={icon}
+            links={[
+              { href: "#overview", label: "Overview" },
+              { href: "#benefits", label: "Benefits" },
+              { href: "#technologies", label: "Technologies & case examples" },
+              ...(related.length ? [{ href: "#related", label: "Related services" }] : []),
+            ]}
+          />
+        }
+      />
 
-        <div className={marketing.twoCol}>
-          <article className={`card ${marketing.pad3}`}>
-            <h2 className={marketing.sectionTitle}>Overview</h2>
-            <p className="muted">{service.full_description}</p>
-          </article>
-
-          <article className={`card ${marketing.pad3}`}>
-            <h2 className={marketing.sectionTitle}>Technologies used</h2>
-            {service.technologies.length ? (
-              <ul>
-                {service.technologies.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">Selected based on your requirements.</p>
-            )}
-          </article>
-
-          <article className={`card ${marketing.pad3}`}>
-            <h2 className={marketing.sectionTitle}>Benefits</h2>
-            {service.benefits.length ? (
-              <ul>
-                {service.benefits.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">
-                Security-first delivery, improved reliability, and clearer operations.
-              </p>
-            )}
-          </article>
-
-          <article className={`card ${marketing.pad3}`}>
-            <h2 className={marketing.sectionTitle}>Case examples</h2>
-            {service.case_examples.length ? (
-              <ul>
-                {service.case_examples.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            ) : (
-              <ul>
-                <li>Secure implementation with validated inputs and access control</li>
-                <li>Performance and SEO improvements for production traffic</li>
-                <li>Deployment hardening and monitoring for reliable operations</li>
-              </ul>
-            )}
-          </article>
+      <section id="overview" className={d.section} aria-labelledby="overview-heading">
+        <div className={`container ${d.split}`}>
+          <AnimateIn variant="up" className={d.splitLabel}>
+            <p className="eyebrow">{service.title}</p>
+            <h2 id="overview-heading">Overview</h2>
+          </AnimateIn>
+          <AnimateIn variant="up" delay={100}>
+            <p className={d.bodyLarge}>{service.full_description}</p>
+          </AnimateIn>
         </div>
+      </section>
 
-        {related.length ? (
-          <div className={`card ${marketing.pad4} ${marketing.mt4}`}>
-            <h2>Related services</h2>
+      <section id="benefits" className={`${d.section} ${d.sectionAlt}`} aria-labelledby="benefits-heading">
+        <div className="container">
+          <AnimateIn variant="up" className={d.relatedHead}>
+            <div>
+              <p className="eyebrow">Outcomes</p>
+              <h2 id="benefits-heading">Benefits</h2>
+            </div>
+          </AnimateIn>
+          {service.benefits.length ? (
+            <ul className={d.benefits}>
+              {service.benefits.map((b, i) => (
+                <AnimateIn key={b} tag="li" delay={i * 90} variant="up">
+                  <div className={d.benefit}>
+                    <span className={d.benefitNum} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                    <p>{b}</p>
+                  </div>
+                </AnimateIn>
+              ))}
+            </ul>
+          ) : (
             <p className="muted">
-              Explore additional capabilities that complement this engagement.
+              Security-first delivery, improved reliability, and clearer operations.
             </p>
-            <div className={marketing.mt2}>
-              {related.map((s) => (
-                <Link key={s.slug} className="btn" href={`/services/${s.slug}`}>
-                  {s.title}
-                </Link>
+          )}
+        </div>
+      </section>
+
+      <section id="technologies" className={d.section} aria-label="Technologies and case examples">
+        <div className={`container ${d.pair}`}>
+          <AnimateIn variant="left">
+            <article className={d.panel}>
+              <div className={d.panelHead}>
+                <span className={d.panelIcon} aria-hidden="true"><Icon name="layers" /></span>
+                <h2>Technologies used</h2>
+              </div>
+              {service.technologies.length ? (
+                <CheckList items={service.technologies} />
+              ) : (
+                <p className="muted">Selected based on your requirements.</p>
+              )}
+            </article>
+          </AnimateIn>
+          <AnimateIn variant="right" delay={100}>
+            <article className={`${d.panel} ${d.panelAccent}`}>
+              <div className={d.panelHead}>
+                <span className={d.panelIcon} aria-hidden="true"><Icon name="file" /></span>
+                <h2>Case examples</h2>
+              </div>
+              <StepList items={caseExamples} />
+            </article>
+          </AnimateIn>
+        </div>
+      </section>
+
+      {related.length ? (
+        <section id="related" className={`${d.section} ${d.sectionAlt}`} aria-labelledby="related-heading">
+          <div className="container">
+            <AnimateIn variant="up" className={d.relatedHead}>
+              <div>
+                <p className="eyebrow">Keep exploring</p>
+                <h2 id="related-heading">Related services</h2>
+                <p>Explore additional capabilities that complement this engagement.</p>
+              </div>
+              <Link className="arrowLink" href="/services">
+                All services <Icon name="arrow-right" />
+              </Link>
+            </AnimateIn>
+            <div className={d.related}>
+              {related.map((s, i) => (
+                <AnimateIn key={s.slug} delay={i * 90} variant="up">
+                  <ServiceCard slug={s.slug} name={s.title} summary={s.summary} compact headingLevel="h3" />
+                </AnimateIn>
               ))}
             </div>
           </div>
-        ) : null}
+        </section>
+      ) : null}
 
-        <div className={`card ${marketing.pad4} ${marketing.mt4}`}>
-          <h2>Talk to an engineer</h2>
-          <p className="muted">
-            Get a scoped plan, timeline, and security considerations for this service.
-          </p>
-          <div className={marketing.mt2}>
-            <Link className="btn btnPrimary" href="/book-consultation">
-              Book a consultation
-            </Link>
-          </div>
-        </div>
+      <CtaBand
+        badge="Next step"
+        heading="Talk to an engineer"
+        copy="Get a scoped plan, timeline, and security considerations for this service."
+        primary={{ href: "/book-consultation", label: "Book a consultation" }}
+        secondary={{ href: "/contact", label: "Contact us" }}
+      />
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </div>
-    </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+    </>
   );
 }

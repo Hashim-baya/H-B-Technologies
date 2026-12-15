@@ -13,9 +13,10 @@ export default function ScrollProgress() {
       frameId = window.requestAnimationFrame(() => {
         const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
         const total = scrollHeight - clientHeight;
-        const pct = total > 0 ? Math.min((scrollTop / total) * 100, 100) : 0;
+        const progress = total > 0 ? Math.min(scrollTop / total, 1) : 0;
         if (barRef.current) {
-          barRef.current.style.width = `${pct}%`;
+          // transform only: no layout work on scroll
+          barRef.current.style.transform = `scaleX(${progress})`;
         }
       });
     };
@@ -36,11 +37,12 @@ export default function ScrollProgress() {
         left: 0,
         zIndex: 200,
         height: "3px",
-        width: "0%",
+        width: "100%",
+        transform: "scaleX(0)",
+        transformOrigin: "left center",
         background: "linear-gradient(90deg, #C8102E, #FF6B6B)",
-        transition: "width .1s linear",
         pointerEvents: "none",
-        willChange: "width",
+        willChange: "transform",
       }}
       aria-hidden="true"
     />

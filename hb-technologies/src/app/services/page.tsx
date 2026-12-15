@@ -4,8 +4,12 @@ import { loadSiteContent } from "@/lib/content";
 import { buildItemListJsonLd, buildSchemaGraph, buildWebPageJsonLd } from "@/lib/seo";
 import { isPublished } from "@/lib/content-schema";
 import { createManagedMetadata, pageSeo } from "@/lib/page-seo";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import marketing from "@/styles/marketing.module.css";
+import AnimateIn from "@/components/AnimateIn";
+import { Icon } from "@/components/Icon";
+import PageHero from "@/components/page/PageHero";
+import ServiceCard from "@/components/page/ServiceCard";
+import CtaBand from "@/components/page/CtaBand";
+import styles from "./services.module.css";
 
 const SEO_FALLBACK = {
   title: "Software, AI & Cybersecurity Services",
@@ -49,33 +53,71 @@ export default async function ServicesPage() {
   ]);
 
   return (
-    <section className="section">
-      <div className="container">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services" }]} />
-        <h1>{heading}</h1>
-        <p className={`muted ${marketing.lead}`}>{lead}</p>
+    <>
+      <PageHero
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
+        eyebrow="What we do"
+        heading={heading}
+        lead={lead}
+        mark={String(items.length).padStart(2, "0")}
+        actions={
+          <>
+            <Link className="btn btnPrimary" href="/book-consultation">
+              Book a consultation <Icon name="arrow-right" />
+            </Link>
+            <a className="btn" href="#service-list">
+              Browse services <Icon name="arrow-down" />
+            </a>
+          </>
+        }
+        aside={
+          items.length > 0 ? (
+            <nav className={styles.index} aria-label="Service index">
+              <p className={styles.indexTitle}>
+                <span>{items.length}</span> disciplines
+              </p>
+              <ul className={styles.indexList}>
+                {items.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={`/services/${s.slug}`}>{s.name}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : undefined
+        }
+      />
 
-        <div className={marketing.gridCards}>
-          {items.map((s) => (
-            <article key={s.slug} className="card">
-              <div className={marketing.cardBody}>
-                <h2 className={marketing.cardTitle}>{s.name}</h2>
-                <p className={`muted ${marketing.cardDesc}`}>{s.summary}</p>
-                <div className={marketing.mt2}>
-                  <Link className="btn" href={`/services/${s.slug}`}>
-                    Explore {s.name}
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
+      <section id="service-list" className={`section ${styles.listSection}`} aria-label="All services">
+        <div className="container">
+          <div className={styles.grid}>
+            {items.map((s, i) => (
+              <AnimateIn key={s.slug} delay={(i % 3) * 90} variant="up" className={styles.cell}>
+                <ServiceCard
+                  slug={s.slug}
+                  name={s.name}
+                  summary={s.summary}
+                  index={i}
+                  tags={(s.technologies ?? []).slice(0, 3)}
+                />
+              </AnimateIn>
+            ))}
+          </div>
         </div>
+      </section>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }}
-        />
-      </div>
-    </section>
+      <CtaBand
+        badge={c.cta.badge}
+        heading={c.cta.heading}
+        copy={c.cta.copy}
+        primary={{ href: "/book-consultation", label: "Book a consultation" }}
+        secondary={{ href: "/contact", label: "Contact the team" }}
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }}
+      />
+    </>
   );
 }

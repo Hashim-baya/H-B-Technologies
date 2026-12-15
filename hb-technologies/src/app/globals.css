@@ -16,8 +16,8 @@
 
   /* Layout */
   --container: 1200px;
-  /* Height of the fixed site header (logo + tagline + padding) before it shrinks on scroll */
-  --header-height: 120px;
+  /* Height of the fixed site header (logo row + padding) before it shrinks on scroll */
+  --header-height: 96px;
   --radius-1: 10px;
   --radius-2: 16px;
   --radius-3: 20px;
@@ -317,7 +317,9 @@ html {
   padding: var(--space-12) 0;
   position: relative;
   content-visibility: auto;
-  contain-intrinsic-size: 900px;
+  /* "auto" remembers each section's real height once rendered, so the
+     scrollbar does not jump as sections come into view */
+  contain-intrinsic-size: auto 900px;
 }
 
 /* ─── Cards ──────────────────────────────────────────────────────────────── */
@@ -449,46 +451,102 @@ html {
   color: var(--color-muted);
 }
 
-/* ─── Scroll-reveal: set on elements, JS toggles .revealed ───────────────── */
+/* ─── Scroll-reveal: set on elements, AnimateIn toggles .revealed ────────
+   Opacity + transform only, so reveals never trigger layout or shift
+   surrounding content. Distances are kept short to stay subtle.          */
 
-.reveal {
+.reveal,
+.revealLeft,
+.revealRight,
+.revealScale,
+.revealFade {
   opacity: 0;
-  transform: translateY(48px);
-  transition:
-    opacity .75s var(--ease-out),
-    transform .75s var(--ease-out);
-  will-change: opacity, transform;
-}
-
-.reveal.revealed {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.revealLeft {
-  opacity: 0;
-  transform: translateX(-40px);
-  transition:
-    opacity .75s var(--ease-out),
-    transform .75s var(--ease-out);
-}
-
-.revealLeft.revealed {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.revealScale {
-  opacity: 0;
-  transform: scale(.88);
   transition:
     opacity .7s var(--ease-out),
-    transform .7s var(--ease-spring);
+    transform .7s var(--ease-out);
 }
 
-.revealScale.revealed {
+.reveal      { transform: translateY(24px); }
+.revealLeft  { transform: translateX(-28px); }
+.revealRight { transform: translateX(28px); }
+.revealScale { transform: scale(.96); }
+
+.reveal.revealed,
+.revealLeft.revealed,
+.revealRight.revealed,
+.revealScale.revealed,
+.revealFade.revealed {
   opacity: 1;
-  transform: scale(1);
+  transform: none;
+}
+
+/* ─── Internal page entrance ─────────────────────────────────────────────
+   Applied by PageHero (and status pages) so each client-side navigation
+   between internal pages fades its new content in. Pure CSS: it never
+   delays navigation or touches browser history.                          */
+
+@keyframes pageEnterUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.enter {
+  animation: pageEnterUp .7s var(--ease-out) both;
+  animation-delay: calc(var(--enter-i, 0) * 80ms);
+}
+
+/* ─── Eyebrow label: red rule + uppercase (matches the landing page) ── */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  max-width: none;
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  flex: none;
+  background: var(--red);
+}
+
+.sectionLight .eyebrow { color: var(--red-dark); }
+
+/* ─── Text link with animated underline + arrow ──────────────────────── */
+
+.arrowLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+  background: linear-gradient(var(--red), var(--red)) left bottom / 0% 1px no-repeat;
+  transition: background-size .35s var(--ease-out), color .25s var(--ease-out);
+}
+
+.arrowLink svg {
+  transition: transform .3s var(--ease-out);
+}
+
+.arrowLink:hover,
+.arrowLink:focus-visible {
+  color: var(--color-text);
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+.arrowLink:hover svg,
+.arrowLink:focus-visible svg {
+  transform: translateX(4px);
 }
 
 /* ─── Section backgrounds ─────────────────────────────────────────────────── */

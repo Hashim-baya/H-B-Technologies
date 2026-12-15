@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import styles from "./SiteFooter.module.css";
 import { WhatsAppLink } from "./WhatsAppLink";
+import { Icon } from "./Icon";
 import type { SiteContent } from "@/lib/content";
 
 export function SiteFooter({ content }: { content: SiteContent }) {
@@ -14,16 +15,16 @@ export function SiteFooter({ content }: { content: SiteContent }) {
       <div className={`container ${styles.grid}`}>
         {/* ── Brand column ── */}
         <div className={styles.brandCol}>
-          <Link href="/" className={styles.brand}>
+          <Link href="/" className={styles.brand} aria-label="VIZIA Technologies home">
             <Image
               src="/vizia-logo.png"
-              alt="VIZIA Technologies"
+              alt=""
               className={styles.logoImg}
-              width={320}
-              height={80}
-              sizes="(max-width: 879px) 240px, 320px"
+              width={349}
+              height={285}
+              sizes="80px"
             />
-            <span className={styles.brandLabel}>
+            <span className={styles.brandLabel} aria-hidden="true">
               <span className={styles.brandName}><span className={styles.brandV}>V</span>IZIA</span>
               <span className={styles.brandTag}>Technologies</span>
             </span>
@@ -31,35 +32,6 @@ export function SiteFooter({ content }: { content: SiteContent }) {
 
           <p className={styles.tagline}>
             {footer.tagline}
-          </p>
-
-          <div className={styles.contact}>
-            <p className={styles.contactLabel}>Get in touch</p>
-            <div className={styles.contactLinks}>
-              <a href={`mailto:${contact.email}`} className={styles.contactLink}>
-                {contact.email}
-              </a>
-              {contact.phones.map((phone, i) => (
-                <a
-                  key={`${phone}-${i}`}
-                  href={`tel:${phone.replace(/\s+/g, "")}`}
-                  className={styles.contactLink}
-                >
-                  {phone}
-                </a>
-              ))}
-              <WhatsAppLink
-                label="Chat on WhatsApp"
-                ariaLabel="Chat with VIZIA Technologies on WhatsApp"
-                className={styles.contactLink}
-                variant="inline"
-                number={contact.whatsapp}
-              />
-            </div>
-          </div>
-
-          <p className={styles.meta}>
-            © {new Date().getFullYear()} {footer.copyright}
           </p>
         </div>
 
@@ -86,6 +58,43 @@ export function SiteFooter({ content }: { content: SiteContent }) {
             ))}
           </nav>
         </div>
+
+        {/* ── Contact ── */}
+        <div className={styles.contact}>
+          <h2 className={styles.colHeading}>Get in touch</h2>
+          <div className={styles.contactLinks}>
+            <a href={`mailto:${contact.email}`} className={styles.contactLink}>
+              <Icon name="mail" strokeWidth={1.8} />
+              <span>{contact.email}</span>
+            </a>
+            {contact.phones.map((phone, i) => (
+              <a
+                key={`${phone}-${i}`}
+                href={`tel:${phone.replace(/\s+/g, "")}`}
+                className={styles.contactLink}
+              >
+                <Icon name="phone" strokeWidth={1.8} />
+                <span>{phone}</span>
+              </a>
+            ))}
+            <WhatsAppLink
+              label="Chat on WhatsApp"
+              ariaLabel="Chat with VIZIA Technologies on WhatsApp"
+              className={styles.whatsapp}
+              variant="inline"
+              number={contact.whatsapp}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className={`container ${styles.bottom}`}>
+        <p className={styles.meta}>
+          © {new Date().getFullYear()} {footer.copyright}
+        </p>
+        <a href="#main-content" className={styles.toTop}>
+          Back to top <Icon name="arrow-up" />
+        </a>
       </div>
     </footer>
   );

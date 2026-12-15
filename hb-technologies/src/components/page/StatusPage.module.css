@@ -1,0 +1,119 @@
+.wrap {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 78vh;
+  padding: calc(var(--header-height) + 24px) 0 clamp(56px, 8vw, 104px);
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(45% 55% at 80% 40%, rgba(200, 16, 46, .18), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 80% at 70% 40%, #000 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 70% 40%, #000 20%, transparent 80%);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.code {
+  margin: 0;
+  color: transparent;
+  font-family: var(--font-heading);
+  font-size: clamp(120px, 22vw, 300px);
+  font-weight: 700;
+  line-height: .85;
+  letter-spacing: -.03em;
+  -webkit-text-stroke: 1.5px var(--red);
+  max-width: none;
+}
+
+.copy {
+  min-width: 0;
+}
+
+.heading {
+  margin: 14px 0 0;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.02;
+}
+
+.message {
+  margin-top: 16px;
+  max-width: 52ch;
+  color: var(--color-muted);
+  font-size: 17px;
+}
+
+.message p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.suggest {
+  margin-top: 40px;
+  max-width: 460px;
+}
+
+.suggestTitle {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.suggest ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.suggest a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color .2s var(--ease-out);
+}
+
+.suggest a svg {
+  color: var(--color-subtle);
+  transition: transform .3s var(--ease-out), color .3s var(--ease-out);
+}
+
+.suggest a:hover,
+.suggest a:focus-visible {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.suggest a:hover svg,
+.suggest a:focus-visible svg {
+  color: var(--red-light);
+  transform: translateX(4px);
+}
+
+@media (min-width: 900px) {
+  .inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+}

@@ -11,6 +11,15 @@
   border: none !important;
 }
 
+.outer:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+.front {
+  border: 1px solid var(--color-border);
+}
+
 .inner {
   position: relative;
   width: 100%;
@@ -90,7 +99,7 @@
 .role {
   font-size: 10px;
   font-weight: 700;
-  color: #C8102E;
+  color: var(--color-accent);
   text-transform: uppercase;
   letter-spacing: .1em;
 }
@@ -128,7 +137,7 @@
   display: block;
   font-size: 10px;
   font-weight: 700;
-  color: #C8102E;
+  color: var(--color-accent);
   text-transform: uppercase;
   letter-spacing: .1em;
   padding-bottom: 14px;

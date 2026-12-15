@@ -41,9 +41,11 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               onClick={() => reset()}
               style={{
                 marginTop: "1.5rem",
-                padding: "0.75rem 1.25rem",
-                border: "1px solid #fff",
-                background: "transparent",
+                padding: "0.75rem 1.5rem",
+                border: "1px solid transparent",
+                borderRadius: "999px",
+                background: "#C8102E",
+                fontWeight: 600,
                 color: "#fff",
                 cursor: "pointer",
               }}

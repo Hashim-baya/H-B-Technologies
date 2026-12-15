@@ -1,0 +1,91 @@
+/* ── Hero side panel: index of every service ── */
+
+.index {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: rgba(8, 1, 2, .55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.indexTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.indexTitle span {
+  color: var(--red-light);
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.indexList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indexList a {
+  display: block;
+  padding: 6px 0;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: color .2s var(--ease-out), transform .25s var(--ease-out);
+}
+
+.indexList a:hover {
+  color: var(--color-text);
+  transform: translateX(3px);
+}
+
+@media (max-width: 979px) {
+  .index {
+    display: none;
+  }
+}
+
+/* ── Service grid ── */
+
+.listSection {
+  padding-top: clamp(48px, 6vw, 80px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.cell {
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
