@@ -2,19 +2,19 @@
   "nav": {
     "links": [
       {
-        "label": "Services",
+        "label": "Our Services",
         "href": "/services"
       },
       {
-        "label": "About",
+        "label": "About Us",
         "href": "/about"
       },
       {
-        "label": "Contact",
+        "label": "Contact Us",
         "href": "/contact"
       }
     ],
-    "ctaLabel": "Book consultation",
+    "ctaLabel": "Book Consultation with Us",
     "ctaHref": "/book-consultation"
   },
   "hero": {
@@ -22,7 +22,7 @@
       {
         "id": "vid-main",
         "type": "video",
-        "badge": "Security-first · AI-powered · Enterprise-grade",
+        "badge": "",
         "heading": "We Build Secure, Scalable Digital Systems That Outperform in Production...",
         "mediaUrl": "/videos/vid1.mp4",
         "ctaPrimary": {
@@ -590,19 +590,19 @@
     "copyright": "VIZIA Technologies. All rights reserved.",
     "company_links": [
       {
-        "label": "Services",
+        "label": "Our Services",
         "href": "/services"
       },
       {
-        "label": "About",
+        "label": "About Us",
         "href": "/about"
       },
       {
-        "label": "Contact",
+        "label": "Contact Us",
         "href": "/contact"
       },
       {
-        "label": "Book Consultation",
+        "label": "Book Consultation with Us",
         "href": "/book-consultation"
       },
       {

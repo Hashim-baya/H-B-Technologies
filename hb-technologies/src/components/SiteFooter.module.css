@@ -1,5 +1,5 @@
 .footer {
-  background: #090909;
+  background: linear-gradient(180deg, #0b0103 0%, #060001 100%);
   border-top: 1px solid rgba(200, 16, 46, 0.15);
   padding: var(--space-10) 0 var(--space-6);
   position: relative;
@@ -43,11 +43,10 @@
 
 .brand {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   text-decoration: none;
   transition: opacity .2s;
-  gap: 4px;
+  gap: 12px;
 }
 
 .brand:hover {
@@ -56,7 +55,7 @@
 }
 
 .logoImg {
-  height: 80px;
+  height: 56px;
   width: auto;
   display: block;
 }
@@ -64,8 +63,7 @@
 .brandLabel {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 
 .brandName {
@@ -99,32 +97,28 @@
 
 /* ── Contact ──────────────────────────────────────────────────── */
 
-.contact {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-
-.contactLabel {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .10em;
-  color: var(--red);
-  margin-bottom: var(--space-2);
-}
-
 .contactLinks {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .contactLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
   color: var(--color-muted);
   text-decoration: none;
   font-size: 14px;
+  overflow-wrap: anywhere;
   transition: color .2s;
+}
+
+.contactLink svg {
+  color: var(--red-light);
+  flex: none;
 }
 
 .contactLink:hover {
@@ -132,10 +126,53 @@
   text-decoration: none;
 }
 
+.whatsapp {
+  margin-top: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* ── Bottom bar ── */
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: var(--space-8);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
 .meta {
-  margin-top: var(--space-5);
+  margin: 0;
   color: var(--color-subtle);
   font-size: 13px;
+}
+
+.toTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.toTop svg {
+  transition: transform .3s var(--ease-out);
+}
+
+.toTop:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.toTop:hover svg {
+  transform: translateY(-3px);
 }
 
 /* ── Navigation columns ───────────────────────────────────────── */
@@ -145,8 +182,8 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: .10em;
-  color: var(--red);
+  letter-spacing: .14em;
+  color: var(--color-accent);
   margin: 0 0 var(--space-3) 0;
 }
 
@@ -164,12 +201,16 @@
   transition: color .2s, transform .2s;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  position: relative;
+  min-height: 28px;
 }
 
 .link::before {
   content: '';
-  display: inline-block;
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  margin-top: -2px;
   width: 4px;
   height: 4px;
   background: var(--red);
@@ -194,15 +235,15 @@
 
 @media (min-width: 640px) {
   .grid {
-    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-6);
     align-items: start;
   }
 }
 
-@media (min-width: 880px) {
+@media (min-width: 1000px) {
   .grid {
-    grid-template-columns: 1.6fr 1fr 1fr;
-    gap: var(--space-8);
+    grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+    gap: var(--space-6);
   }
 }

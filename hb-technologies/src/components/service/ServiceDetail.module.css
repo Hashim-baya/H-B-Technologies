@@ -1,0 +1,266 @@
+/* ─── Shared layout for service detail pages ───────────────────────────── */
+
+.section {
+  padding: clamp(56px, 7vw, 96px) 0;
+  position: relative;
+}
+
+.sectionAlt {
+  background: rgba(255, 255, 255, .022);
+  border-block: 1px solid var(--color-border);
+}
+
+/* ── Hero side panel ── */
+
+.glance {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: rgba(8, 1, 2, .55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.glanceIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: var(--red);
+  box-shadow: var(--shadow-red);
+  color: #fff;
+  font-size: 26px;
+}
+
+.glanceLabel {
+  margin: 0 0 12px;
+  color: var(--color-subtle);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* ── Editorial split: label column + body ── */
+
+.split {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.splitLabel {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.splitLabel h2 {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 42px);
+}
+
+.bodyLarge {
+  margin: 0;
+  max-width: 62ch;
+  color: rgba(255, 255, 255, .82);
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.7;
+}
+
+.bodyLarge + .bodyLarge,
+.bodyText + .bodyLarge {
+  margin-top: var(--space-3);
+}
+
+.bodyText {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  max-width: 60ch;
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+  .splitLabel {
+    position: sticky;
+    top: calc(var(--header-height) - 20px);
+  }
+}
+
+/* ── Numbered benefit panels ── */
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: clamp(14px, 1.6vw, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefit {
+  position: relative;
+  height: 100%;
+  padding: 26px 24px 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .04), transparent 70%);
+  transition: border-color .35s var(--ease-out), transform .35s var(--ease-out);
+}
+
+.benefit:hover {
+  border-color: var(--color-border-red);
+  transform: translateY(-4px);
+}
+
+.benefitNum {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--red-light);
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.benefit p {
+  margin: 0;
+  color: rgba(255, 255, 255, .85);
+  line-height: 1.6;
+}
+
+/* ── Two panels side by side ── */
+
+.pair {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+@media (min-width: 900px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.panel {
+  height: 100%;
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: rgba(255, 255, 255, .03);
+}
+
+.panelAccent {
+  border-color: var(--color-border-red);
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(200, 16, 46, .14), transparent 70%),
+    rgba(255, 255, 255, .03);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: var(--space-3);
+}
+
+.panelIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--color-border-red);
+  border-radius: 12px;
+  background: var(--red-subtle);
+  color: var(--red-light);
+  font-size: 20px;
+}
+
+.panelHead h2,
+.panelHead h3 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+.panelNote {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+/* ── Related services ── */
+
+.relatedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.relatedHead h2 {
+  margin: 8px 0 0;
+  font-size: clamp(26px, 3vw, 38px);
+}
+
+.relatedHead p {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+}
+
+.related {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: clamp(14px, 1.6vw, 20px);
+}
+
+/* ── In-page jump links (hero panel) ── */
+
+.jump {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.jump a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: color .25s var(--ease-out), padding-left .3s var(--ease-out);
+}
+
+.jump a svg {
+  color: var(--color-subtle);
+  transition: transform .3s var(--ease-out), color .3s var(--ease-out);
+}
+
+.jump a:hover,
+.jump a:focus-visible {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.jump a:hover svg,
+.jump a:focus-visible svg {
+  color: var(--red-light);
+  transform: translateY(3px);
+}
+
+@media (max-width: 979px) {
+  .glance {
+    display: none;
+  }
+}

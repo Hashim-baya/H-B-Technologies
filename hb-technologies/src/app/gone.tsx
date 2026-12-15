@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createPageMetadata, noIndexNoFollowRobots } from "@/lib/seo";
-import marketing from "@/styles/marketing.module.css";
+import StatusPage from "@/components/page/StatusPage";
 
 /**
  * 410 Gone Error Page
@@ -35,33 +35,26 @@ export const metadata = createPageMetadata({
 
 export default function Gone() {
   return (
-    <section className="section">
-      <div className="container">
-        <h1>Resource Gone</h1>
-        <p className="muted">
+    <StatusPage
+      code="410"
+      heading="Resource Gone"
+      message={
+        <p>
           This resource is no longer available and has been permanently removed.
           It will not be restored.
         </p>
-        <div className={marketing.mt3}>
-          <Link className="btn" href="/">
-            Go Home
-          </Link>
-        </div>
-        <div className={marketing.mt3}>
-          <h2>Looking for something?</h2>
-          <ul>
-            <li>
-              <Link href="/services">View our current services</Link>
-            </li>
-            <li>
-              <Link href="/about">Learn about VIZIA Technologies</Link>
-            </li>
-            <li>
-              <Link href="/contact">Get in touch with us</Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
+      }
+      actions={
+        <Link className="btn btnPrimary" href="/">
+          Go Home
+        </Link>
+      }
+      suggestionsTitle="Looking for something?"
+      suggestions={[
+        { href: "/services", label: "View our current services" },
+        { href: "/about", label: "Learn about VIZIA Technologies" },
+        { href: "/contact", label: "Get in touch with us" },
+      ]}
+    />
   );
 }

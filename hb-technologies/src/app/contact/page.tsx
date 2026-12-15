@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ConsultationForm } from "@/components/ConsultationForm";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import { WHATSAPP_DEFAULT_MESSAGE } from "@/lib/whatsapp";
+import AnimateIn from "@/components/AnimateIn";
+import { Icon } from "@/components/Icon";
+import PageHero from "@/components/page/PageHero";
+import ContactChannels from "@/components/page/ContactChannels";
+import { StepList } from "@/components/page/Lists";
 import { loadSiteContent } from "@/lib/content";
 import { buildContactPageJsonLd, buildSchemaGraph } from "@/lib/seo";
 import { createManagedMetadata, pageSeo } from "@/lib/page-seo";
-import marketing from "@/styles/marketing.module.css";
+import e from "@/styles/engage.module.css";
 
 export const revalidate = 0;
 
@@ -44,93 +46,58 @@ export default async function ContactPage() {
 
   return (
     <>
-      <section className="section">
-        <div className="container">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
-          <h1>{page.heading}</h1>
-          {page.lead && <p className={`muted ${marketing.lead}`}>{page.lead}</p>}
-        </div>
-      </section>
+      <PageHero
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+        eyebrow="Get in touch"
+        heading={page.heading}
+        lead={page.lead || undefined}
+        aside={
+          <ContactChannels
+            heading="Email & Phone"
+            email={CONTACT_EMAIL}
+            phones={CONTACT_PHONES}
+            whatsapp={c.contact.whatsapp}
+          />
+        }
+      />
 
-      <section className="section" style={{ backgroundColor: "rgba(255, 255, 255, 0.02)" }}>
-        <div className="container">
-          <div className={marketing.twoCol}>
-            <div className={`card ${marketing.pad3}`}>
-              <h2 className={marketing.sectionTitle}>Send a message</h2>
-              <ConsultationForm source="contact" />
-            </div>
-
-            <div className={`card ${marketing.pad3}`}>
-              <h2 className={marketing.sectionTitle}>What happens next</h2>
-              <ol>
-                {page.next_steps.map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ol>
-              <p className={`muted ${marketing.mt2}`}>
-                Prefer a scheduled call? <Link href="/book-consultation">Book a consultation</Link> or explore our <Link href="/services">service offerings</Link>.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Details Section */}
-      <section className="section">
-        <div className="container">
-          <div className={marketing.contactGrid}>
-            <div className={`card ${marketing.pad3}`}>
-              <h2 className={marketing.sectionTitle}>Email & Phone</h2>
-              <div className={marketing.contactDetails}>
-                <div className={marketing.contactItem}>
-                  <p className={marketing.contactLabel}>Email</p>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className={marketing.contactValue}
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                </div>
-
-                <div className={marketing.contactItem}>
-                  <p className={marketing.contactLabel}>Phone</p>
-                  <ul className={marketing.phoneList}>
-                    {CONTACT_PHONES.map((phone, i) => (
-                      <li key={`${phone}-${i}`}>
-                        <a href={`tel:${phone.replace(/\s+/g, "")}`} className={marketing.contactValue}>
-                          {phone}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className={marketing.contactItem}>
-                  <p className={marketing.contactLabel}>WhatsApp</p>
-                  <WhatsAppLink
-                    label="Chat with Us on WhatsApp"
-                    message={WHATSAPP_DEFAULT_MESSAGE}
-                    ariaLabel="Chat with VIZIA Technologies on WhatsApp"
-                    className={marketing.mt1}
-                    number={c.contact.whatsapp}
-                  />
-                </div>
+      <section className={e.section} aria-label="Contact form">
+        <div className={`container ${e.layout}`}>
+          <AnimateIn variant="up" className={e.formPanel}>
+            <div className={e.formHead}>
+              <span className={e.formIcon} aria-hidden="true"><Icon name="message" strokeWidth={1.8} /></span>
+              <div>
+                <h2 className={e.formTitle}>Send a message</h2>
+                <p className={e.formSub}>Tell us about your project. Fields marked optional can be left blank.</p>
               </div>
             </div>
+            <ConsultationForm source="contact" />
+          </AnimateIn>
 
-            <div className={`card ${marketing.pad3}`}>
-              <h2 className={marketing.sectionTitle}>Response Time</h2>
-              <ul className={marketing.responseList}>
+          <div className={e.sideCol}>
+            <AnimateIn variant="right" delay={100} className={e.sidePanel}>
+              <h2 className={e.sideTitle}>What happens next</h2>
+              <StepList items={page.next_steps} />
+              <p className={e.sideNote}>
+                Prefer a scheduled call? <Link href="/book-consultation">Book a consultation</Link> or explore our <Link href="/services">service offerings</Link>.
+              </p>
+            </AnimateIn>
+
+            <AnimateIn variant="right" delay={180} className={e.sidePanel}>
+              <h2 className={e.sideTitle}>Response Time</h2>
+              <dl className={e.times}>
                 {page.response_times.map((r, i) => (
-                  <li key={i}>
-                    <strong>{r.label}:</strong> {r.value}
-                  </li>
+                  <div key={i} className={e.time}>
+                    <dt>
+                      <Icon name="clock" strokeWidth={1.8} />
+                      {r.label}
+                    </dt>
+                    <dd>{r.value}</dd>
+                  </div>
                 ))}
-              </ul>
-              {page.response_note && (
-                <p className={`muted ${marketing.mt3}`}>{page.response_note}</p>
-              )}
-            </div>
+              </dl>
+              {page.response_note && <p className={e.sideNote}>{page.response_note}</p>}
+            </AnimateIn>
           </div>
         </div>
       </section>

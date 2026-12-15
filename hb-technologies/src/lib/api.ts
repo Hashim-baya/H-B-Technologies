@@ -84,8 +84,23 @@ export async function postConsultation(payload: unknown): Promise<ApiResult<void
       const text = await res.text();
       let message = "Submission failed. Please try again.";
       try {
-        const json = JSON.parse(text) as { message?: string; error?: string };
-        message = json.message ?? json.error ?? message;
+        const json = JSON.parse(text) as {
+          message?: string;
+          error?: string;
+          errors?: { field?: string; message?: string }[];
+        };
+        // Validation failures carry per-field messages ("Invalid email
+        // address"); show those rather than the bare VALIDATION_ERROR code.
+        const fieldMessages = Array.isArray(json.errors)
+          ? [...new Set(json.errors
+              .map((e) => e?.message?.trim().replace(/\.+$/, ""))
+              .filter((m): m is string => Boolean(m)))]
+          : [];
+        if (fieldMessages.length) {
+          message = `Please check the form: ${fieldMessages.join("; ")}.`;
+        } else {
+          message = json.message ?? json.error ?? message;
+        }
       } catch {
         if (text) message = text;
       }

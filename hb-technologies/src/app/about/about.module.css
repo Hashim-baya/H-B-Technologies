@@ -1,0 +1,229 @@
+/* ─── About page ────────────────────────────────────────────────────────── */
+
+/* ── Hero stats panel ── */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 20px 22px;
+  background: rgba(14, 2, 5, .94);
+  transition: background-color .3s var(--ease-out);
+}
+
+.stat:hover {
+  background: rgba(30, 4, 9, .96);
+}
+
+/* odd count: the last stat spans the row */
+.stat:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.stat dd {
+  margin: 0;
+}
+
+.statValue {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 3vw, 42px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statValue span {
+  color: var(--red-light);
+}
+
+.statLabel {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* ── Story (first paragraph card): editorial split ── */
+
+.story {
+  padding: clamp(64px, 9vw, 128px) 0 clamp(40px, 6vw, 80px);
+}
+
+.storyGrid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.storyLabel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.storyLabel h2 {
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 48px);
+}
+
+.storyNum {
+  color: transparent;
+  font-family: var(--font-heading);
+  font-size: clamp(56px, 7vw, 96px);
+  font-weight: 700;
+  line-height: .9;
+  -webkit-text-stroke: 1px var(--red);
+}
+
+.storyBody {
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+}
+
+.bodyLarge {
+  margin: var(--space-3) 0 0;
+  max-width: 60ch;
+  color: rgba(255, 255, 255, .84);
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.7;
+}
+
+.bodyLarge:first-child {
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.bodyText {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+}
+
+@media (min-width: 900px) {
+  .storyGrid {
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+  .storyLabel {
+    position: sticky;
+    top: calc(var(--header-height) - 10px);
+  }
+}
+
+/* ── Statement (further paragraph cards, e.g. mission) ── */
+
+.statementWrap {
+  padding: clamp(24px, 4vw, 48px) 0 clamp(64px, 8vw, 112px);
+}
+
+.statement {
+  position: relative;
+  padding: clamp(32px, 6vw, 80px);
+  border: 1px solid var(--color-border-red);
+  border-radius: var(--radius-3);
+  background:
+    radial-gradient(70% 90% at 0% 0%, rgba(200, 16, 46, .18), transparent 65%),
+    linear-gradient(160deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .01));
+  overflow: hidden;
+}
+
+/* large quotation mark drawn in CSS */
+.statement::before {
+  content: "\201C";
+  position: absolute;
+  right: clamp(16px, 4vw, 56px);
+  top: -0.12em;
+  color: rgba(200, 16, 46, .18);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(160px, 20vw, 280px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.statementText {
+  position: relative;
+  margin: var(--space-3) 0 0;
+  max-width: 34ch;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -.005em;
+  text-wrap: balance;
+}
+
+/* ── Principles (list cards) ── */
+
+.principles {
+  border-block: 1px solid var(--color-border);
+}
+
+.listGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.listCell {
+  min-width: 0;
+}
+
+.listCard {
+  position: relative;
+  height: 100%;
+  padding: clamp(24px, 2.6vw, 34px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  background: rgba(8, 1, 2, .6);
+  transition: border-color .35s var(--ease-out), transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
+}
+
+.listCard:hover {
+  transform: translateY(-5px);
+  border-color: var(--color-border-red);
+  box-shadow: var(--shadow-lg);
+}
+
+.listNum {
+  position: absolute;
+  top: clamp(20px, 2.4vw, 30px);
+  right: clamp(20px, 2.4vw, 30px);
+  color: var(--color-subtle);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.listTitle {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border-red);
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+.check {
+  color: rgba(255, 255, 255, .84);
+  font-size: 15px;
+}
+
+/* ── Process (numbered-list cards) ── */
+
+.process {
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
